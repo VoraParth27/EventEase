@@ -1,0 +1,55 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Tickets{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Tickets</h1>
+<form method="get" class="ee-card p-3 mb-3" role="search">
+  <div class="row g-2 align-items-end">
+    <div class="col-12">
+      <label class="form-label" for="q">Ticket number, booking reference or visitor</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ query }}" maxlength="100">
+    </div>
+    <div class="col-sm-6 col-md-5">
+      <label class="form-label" for="event">Event</label>
+      <select class="form-select" id="event" name="event">
+        <option value="">All my events</option>
+        {% for event in events %}<option value="{{ event.pk }}" {% if event.pk == selected.pk %}selected{% endif %}>{{ event.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">Any status</option>
+        <option value="valid" {% if status == "valid" %}selected{% endif %}>Valid</option>
+        <option value="used" {% if status == "used" %}selected{% endif %}>Checked in</option>
+        <option value="expired" {% if status == "expired" %}selected{% endif %}>Expired</option>
+        <option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Cancelled</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-grid"><button class="btn btn-primary" type="submit">Search</button></div>
+  </div>
+  {% if filtered %}<a class="d-inline-block mt-2" href="{% url 'tickets:organizer_list' %}">Clear filters</a>{% endif %}
+</form>
+{% if page.object_list %}
+<p class="text-secondary" role="status">{{ page.paginator.count }} ticket{{ page.paginator.count|pluralize }}</p>
+<div class="ee-card overflow-hidden">
+  <table class="table ee-table ee-stack">
+    <thead><tr><th scope="col">Ticket</th><th scope="col">Visitor</th><th scope="col">Event</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for ticket in page %}{% with state=ticket.state booking=ticket.registration %}
+      <tr>
+        <td data-label="Ticket"><div><span class="text-nowrap fw-semibold">{{ ticket.ticket_number }}</span><br><span class="small text-secondary text-nowrap">{{ booking.registration_number }}</span></div></td>
+        <td data-label="Visitor"><div>{{ booking.visitor.get_full_name|default:booking.visitor.username }}<br><span class="small text-secondary">{{ booking.visitor.email }}</span></div></td>
+        <td data-label="Event"><div>{{ booking.event.title }}</div></td>
+        <td data-label="Status"><div><span class="ee-badge ee-badge-{{ state.1 }}">{{ state.0 }}</span>{% if ticket.is_usable and ticket.is_unpaid %} <span class="ee-badge ee-badge-warning">Unpaid</span>{% endif %}</div></td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% elif filtered %}
+{% include "includes/empty_state.html" with icon="bi-search" title="No tickets match" text="Try a different number, name or filter." %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-qr-code" title="No tickets yet" text="Tickets appear here when visitors book your events." %}
+{% endif %}
+{% endblock %}

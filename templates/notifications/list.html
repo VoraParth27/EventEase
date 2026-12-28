@@ -1,0 +1,51 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Notifications{% endblock %}
+{% block dashboard %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Notifications</h1>
+  {% if unread_notifications %}
+  <form method="post" action="{% url 'notifications:read_all' %}" data-loading>
+    {% csrf_token %}<input type="hidden" name="show" value="{{ show }}">
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if show == 'all' %}active{% endif %}" {% if show == 'all' %}aria-current="page"{% endif %} href="{% url 'notifications:list' %}">All</a></li>
+  <li class="nav-item"><a class="nav-link {% if show == 'unread' %}active{% endif %}" {% if show == 'unread' %}aria-current="page"{% endif %} href="{% url 'notifications:list' %}?show=unread">Unread ({{ unread_notifications }})</a></li>
+</ul>
+{% if page.object_list %}
+<ul class="list-group ee-card">
+  {% for note in page %}
+  <li class="list-group-item p-3 {% if not note.is_read %}ee-note-unread{% endif %}">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+      <div class="min-w-0">
+        <div class="fw-semibold text-break">{% if not note.is_read %}<span class="visually-hidden">Unread: </span>{% endif %}{{ note.title }}</div>
+        <div class="text-break">{{ note.message }}</div>
+        <div class="small text-secondary mt-1">{{ note.get_notification_type_display }} &middot; {{ note.created_at|date:"j M Y, g:i A" }}</div>
+      </div>
+      <div class="d-flex align-items-start gap-2 flex-shrink-0">
+        {% if note.link %}
+        <form method="post" action="{% url 'notifications:open' note.pk %}">
+          {% csrf_token %}<input type="hidden" name="show" value="{{ show }}">
+          <button class="btn btn-primary btn-sm" type="submit">Open<span class="visually-hidden">: {{ note.title }}</span></button>
+        </form>
+        {% endif %}
+        {% if not note.is_read %}
+        <form method="post" action="{% url 'notifications:read' note.pk %}">
+          {% csrf_token %}<input type="hidden" name="show" value="{{ show }}">
+          <button class="btn btn-outline-primary btn-sm" type="submit">Mark as read<span class="visually-hidden">: {{ note.title }}</span></button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% elif show == "unread" %}
+{% include "includes/empty_state.html" with icon="bi-check2-circle" title="All caught up" text="You have no unread notifications." %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-bell" title="No notifications yet" text="Updates about your bookings and events appear here." %}
+{% endif %}
+{% endblock %}

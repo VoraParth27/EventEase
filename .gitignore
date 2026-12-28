@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Database and uploads
+*.sqlite3
+*.sqlite3-journal
+media/*
+!media/events/
+!media/profiles/
+!media/tickets/
+media/events/*
+media/profiles/*
+media/tickets/*
+!media/**/.gitkeep
+
+# Build output, editors, OS
+staticfiles/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

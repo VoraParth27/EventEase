@@ -1,0 +1,65 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Organizer dashboard{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">{{ organizer.organization_name|default:"Organizer dashboard" }}</h1>
+
+{% if not organizer %}
+<div class="alert alert-warning">Add your organization details so an administrator can review your account.
+  <a class="alert-link" href="{% url 'organizers:organization' %}">Add details</a></div>
+{% elif organizer.approval_status == "approved" %}
+<div class="alert alert-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Your organizer account is approved.</div>
+{% elif organizer.approval_status == "rejected" %}
+<div class="alert alert-danger">Your organizer account was not approved. Contact the platform administrator.</div>
+{% else %}
+<div class="alert alert-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Your organizer account is waiting for administrator approval.</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Total events</div><div class="ee-stat">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Published</div><div class="ee-stat">{{ stats.published }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Pending review</div><div class="ee-stat">{{ stats.pending }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Upcoming</div><div class="ee-stat">{{ stats.upcoming }}</div></div></div>
+  <div class="col-6 col-xl-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Registrations</div><div class="ee-stat">{{ bookings.registrations }}</div></div></div>
+  <div class="col-6 col-xl-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Tickets booked</div><div class="ee-stat">{{ bookings.tickets }}</div></div></div>
+  <div class="col-12 col-xl-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Reserved, unpaid</div><div class="ee-stat text-break">{% if bookings.reserved_value %}{{ bookings.reserved_value|price }}{% else %}0{% endif %}</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <section class="ee-card p-4" aria-labelledby="recent-title">
+      <h2 class="h5 mb-3" id="recent-title">Recent events</h2>
+      {% if recent_events %}
+      <ul class="list-unstyled mb-3">
+        {% for event in recent_events %}
+        <li class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+          <a class="ee-inline-link text-break" href="{% url 'events:manage' event.pk %}">{{ event.title }}</a>
+          {% include "includes/state_badge.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">You have not created an event yet.</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'events:create' %}">Create event</a>
+    </section>
+  </div>
+  {% if organizer %}
+  <div class="col-12">
+    <section class="ee-card p-4" aria-labelledby="org-title">
+      <h2 class="h5 mb-3" id="org-title">Organization</h2>
+      <dl class="row mb-3">
+        <dt class="col-sm-4">Contact email</dt><dd class="col-sm-8 text-break">{{ organizer.contact_email }}</dd>
+        <dt class="col-sm-4">Contact phone</dt><dd class="col-sm-8">{{ organizer.contact_phone }}</dd>
+        <dt class="col-sm-4">Website</dt><dd class="col-sm-8 text-break">{{ organizer.website|default:"Not added" }}</dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'organizers:organization' %}">Edit organization</a>
+        {% if organizer.is_approved %}<a class="btn btn-outline-primary" href="{% url 'organizers:public' organizer.pk %}">View public page</a>{% endif %}
+      </div>
+    </section>
+  </div>
+  {% endif %}
+  <div class="col-12">{% include "includes/account_card.html" %}</div>
+</div>
+{% endblock %}

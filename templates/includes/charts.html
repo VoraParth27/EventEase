@@ -1,0 +1,20 @@
+<div class="row g-3 mb-4">
+  {% for chart in monthly %}
+  <div class="col-12 col-xl-6">{% include "includes/column_chart.html" %}</div>
+  {% endfor %}
+  <div class="col-12 col-xl-6">
+    <section class="ee-card p-3 p-sm-4 h-100" aria-labelledby="chart-events">
+      <h2 class="h6 mb-1" id="chart-events">Event performance</h2>
+      <p class="small text-secondary mb-3">Places booked out of capacity, busiest first.</p>
+      {% for event in performance %}
+      <div class="mb-3">
+        <a class="ee-inline-link small text-break" href="{{ event.url }}">{{ event.title }}</a>
+        <div class="ee-meter" aria-hidden="true"><span style="width: {{ event.percent }}%"></span></div>
+        <div class="small text-secondary">{{ event.booked }} of {{ event.capacity }} booked ({{ event.percent }}%), {{ event.checked_in }} checked in</div>
+      </div>
+      {% empty %}
+      <p class="text-secondary mb-0">No places have been booked yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>

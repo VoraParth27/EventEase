@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Settings{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Settings</h1>
+<section class="ee-card p-4 mb-3" aria-labelledby="notify-title">
+  <h2 class="h5 mb-3" id="notify-title">Notifications</h2>
+  <form method="post" data-loading>
+    {% csrf_token %}
+    <div class="form-check">
+      {{ form.notify_bookings }}
+      <label class="form-check-label" for="{{ form.notify_bookings.id_for_label }}">{{ form.notify_bookings.label|capfirst }}</label>
+      <div class="form-text">{{ form.notify_bookings.help_text }}</div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Save settings</button>
+  </form>
+</section>
+<section class="ee-card p-4" aria-labelledby="account-title">
+  <h2 class="h5 mb-3" id="account-title">Account</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'accounts:profile' %}">Edit profile</a>
+    <a class="btn btn-outline-primary" href="{% url 'organizers:organization' %}">Edit organization</a>
+    <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">Change password</a>
+  </div>
+</section>
+{% endblock %}

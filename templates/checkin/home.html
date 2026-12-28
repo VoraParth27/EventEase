@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Check-in{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Check-in</h1>
+{% if rows %}
+<p class="text-secondary">Choose the event whose door you are working.</p>
+<ul class="list-group ee-card">
+  {% for row in rows %}{% with event=row.event %}
+  <li class="list-group-item d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 p-3">
+    <div class="min-w-0">
+      <div class="fw-semibold text-break">{{ event.title }}</div>
+      <div class="small text-secondary">{{ event.start_date|date:"D, j M Y, g:i A" }}</div>
+      <div class="small">{{ row.admitted }} of {{ row.total }} checked in</div>
+      {% if row.problem %}<div class="small text-secondary">{{ row.problem }}</div>
+      {% else %}<span class="ee-badge ee-badge-success">Door open</span>{% endif %}
+    </div>
+    <a class="btn {% if row.problem %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{% url 'checkin:door' event.pk %}">{% if row.problem %}View{% else %}Open door{% endif %}<span class="visually-hidden">: {{ event.title }}</span></a>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-qr-code-scan" title="No events to check in" text="Published events appear here." %}
+{% endif %}
+{% endblock %}

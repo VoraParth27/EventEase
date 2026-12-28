@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load event_extras %}
+{% block title %}{{ event.title }} | EventEase{% endblock %}
+{% block meta_description %}{{ event.description|truncatechars:155 }}{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <p class="mb-2"><a class="ee-inline-link" href="{% url 'events:explore' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> All events</a></p>
+
+  <div class="ee-card overflow-hidden mb-4">
+    {% if event.banner %}
+    <img class="ee-banner ee-banner-wide" src="{{ event.banner.url }}" alt="Banner of {{ event.title }}">
+    {% else %}
+    <div class="ee-banner ee-banner-wide ee-banner-empty" aria-hidden="true"><i class="bi bi-calendar-event"></i></div>
+    {% endif %}
+    <div class="p-4">
+      <div class="mb-2">
+        <a class="ee-badge ee-badge-info text-decoration-none" href="{% url 'events:explore' %}?category={{ event.category.slug|urlencode }}">{{ event.category.name }}</a>
+        <span class="ee-badge ee-badge-neutral">{{ event.get_event_type_display }}</span>
+      </div>
+      <h1 class="mb-0 text-break">{{ event.title }}</h1>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4 order-lg-2">
+      <section class="ee-card p-4" aria-labelledby="booking-title">
+        <h2 class="h5" id="booking-title">Date, price and registration</h2>
+        <ul class="ee-facts mb-3">
+          <li><i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span><strong>Starts</strong><br>{{ event.start_date|date:"D, j M Y, g:i A" }}<br>
+              <strong>Ends</strong><br>{{ event.end_date|date:"D, j M Y, g:i A" }}</span></li>
+          <li><i class="bi bi-cash-coin" aria-hidden="true"></i><span><strong>Ticket price</strong><br>{{ event.ticket_price|price }}</span></li>
+          <li><i class="bi bi-people" aria-hidden="true"></i><span><strong>Availability</strong><br>
+            {% if seats_left %}{{ seats_left }} of {{ event.capacity }} places left{% else %}Sold out{% endif %}</span></li>
+          <li><i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            <span><strong>Registration</strong><br>
+              {% if event.is_over %}This event has ended.
+              {% elif event.registration_state == "upcoming" %}Opens {{ event.registration_start|date:"j M Y, g:i A" }}
+              {% elif event.registration_state == "open" %}Open until {{ event.registration_end|date:"j M Y, g:i A" }}
+              {% else %}Closed{% endif %}</span></li>
+        </ul>
+        {% if booking %}
+        <a class="btn btn-primary w-100" href="{% url 'registrations:detail' booking.registration_number %}">View your booking</a>
+        {% elif event.registration_state == "open" %}
+          {% if not seats_left %}
+          <button class="btn btn-primary w-100" type="button" disabled>Sold out</button>
+          {% elif not user.is_authenticated %}
+          <a class="btn btn-primary w-100" href="{% url 'registrations:book' event.pk %}">Log in to book</a>
+          <p class="small mt-2 mb-0">No account? <a href="{% url 'accounts:register' %}">Sign up</a>, then return to this page.</p>
+          {% elif user.is_visitor %}
+          <a class="btn btn-primary w-100" href="{% url 'registrations:book' event.pk %}">Book tickets</a>
+          {% else %}
+          <p class="small text-secondary mb-0">Booking is for visitor accounts.</p>
+          {% endif %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-8 order-lg-1 d-grid gap-4 align-content-start">
+      <section class="ee-card p-4" aria-labelledby="about-title">
+        <h2 class="h5" id="about-title">About this event</h2>
+        <div class="text-break">{{ event.description|linebreaks }}</div>
+      </section>
+
+      <section class="ee-card p-4 text-break" aria-labelledby="venue-title">
+        <h2 class="h5" id="venue-title">Venue</h2>
+        {% if event.event_type == "online" %}
+        <p class="mb-0">This is an online event.</p>
+        {% else %}
+        {% if event.venue.image %}<img class="ee-banner rounded mb-3" src="{{ event.venue.image.url }}" alt="{{ event.venue.name }}" loading="lazy">{% endif %}
+        <h3 class="h6 fw-bold">{{ event.venue.name }}</h3>
+        <address class="mb-2">{{ event.venue.address }}, {{ event.venue.city }}, {{ event.venue.state }} {{ event.venue.postal_code }}, {{ event.venue.country }}</address>
+        {% if event.venue.description %}<p class="text-secondary mb-0">{{ event.venue.description }}</p>{% endif %}
+        {% if event.event_type == "hybrid" %}<p class="mb-0 mt-2">This event can also be attended online.</p>{% endif %}
+        {% endif %}
+      </section>
+
+      <section class="ee-card p-4 text-break" aria-labelledby="organizer-title">
+        <h2 class="h5" id="organizer-title">Organizer</h2>
+        <div class="d-flex gap-3 align-items-start">
+          {% if event.organizer.logo %}
+          <img class="ee-preview" src="{{ event.organizer.logo.url }}" alt="">
+          {% else %}
+          <span class="ee-icon flex-shrink-0"><i class="bi bi-building" aria-hidden="true"></i></span>
+          {% endif %}
+          <div class="min-w-0">
+            <h3 class="h6 fw-bold mb-1">{{ event.organizer.organization_name }}</h3>
+            {% if event.organizer.description %}<p class="text-secondary mb-1">{{ event.organizer.description|truncatewords:40 }}</p>{% endif %}
+            <div class="d-flex flex-wrap gap-3">
+              <a class="ee-inline-link" href="{% url 'organizers:public' event.organizer.pk %}">View organizer</a>
+              <a class="ee-inline-link" href="mailto:{{ event.organizer.contact_email }}">{{ event.organizer.contact_email }}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

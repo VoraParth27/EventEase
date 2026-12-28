@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ organizer.organization_name }} | EventEase{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <header class="ee-card p-4 mb-4 d-flex flex-column flex-sm-row gap-3 align-items-start">
+    {% if organizer.logo %}
+    <img class="ee-preview" src="{{ organizer.logo.url }}" alt="Logo of {{ organizer.organization_name }}">
+    {% else %}
+    <span class="ee-icon flex-shrink-0"><i class="bi bi-building" aria-hidden="true"></i></span>
+    {% endif %}
+    <div class="min-w-0 text-break">
+      <h1 class="h3">{{ organizer.organization_name }}</h1>
+      {% if organizer.description %}<div class="text-secondary">{{ organizer.description|linebreaks }}</div>{% endif %}
+      <div class="d-flex flex-wrap gap-3">
+        <a class="ee-inline-link" href="mailto:{{ organizer.contact_email }}"><i class="bi bi-envelope me-1" aria-hidden="true"></i> {{ organizer.contact_email }}</a>
+        {% if organizer.website %}
+        <a class="ee-inline-link" href="{{ organizer.website }}" rel="noopener nofollow" target="_blank"><i class="bi bi-globe me-1" aria-hidden="true"></i> Website</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <h2 class="h4 mb-3">Upcoming events</h2>
+  {% if page.object_list %}
+  <div class="row g-4">
+    {% for event in page %}<div class="col-md-6 col-lg-4">{% include "includes/event_card.html" %}</div>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+  {% include "includes/empty_state.html" with icon="bi-calendar-event" title="No upcoming events" text="This organizer has nothing scheduled right now." %}
+  {% endif %}
+</div>
+{% endblock %}

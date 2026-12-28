@@ -1,0 +1,21 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Matching tickets{% endblock %}
+{% block dashboard %}
+<a class="d-inline-block mb-2" href="{% url 'checkin:door' event.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the door</a>
+<h1 class="h3 mb-1">{{ tickets|length }} matching tickets</h1>
+<p class="text-secondary text-break">{{ event.title }} &middot; searched for “{{ query }}”</p>
+<ul class="list-group ee-card">
+  {% for ticket in tickets %}{% with visitor=ticket.registration.visitor state=ticket.state %}
+  <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 p-3">
+    <div class="min-w-0">
+      <div class="fw-semibold text-break">{{ visitor.get_full_name|default:visitor.username }}</div>
+      <div class="small text-secondary text-break">{{ visitor.email }}</div>
+      <div class="small">{{ ticket.ticket_number }} &middot; {{ ticket.registration.registration_number }}</div>
+      <span class="ee-badge ee-badge-{{ state.1 }}">{{ state.0 }}</span>
+      {% if ticket.is_usable and ticket.is_unpaid %}<span class="ee-badge ee-badge-warning">Unpaid</span>{% endif %}
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'checkin:ticket' event.pk ticket.ticket_number %}">Open<span class="visually-hidden"> ticket {{ ticket.ticket_number }}</span></a>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% endblock %}

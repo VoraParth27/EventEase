@@ -1,0 +1,29 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Reports{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Reports</h1>
+<div class="ee-card p-4 mb-3">
+  <form method="get" novalidate>
+    {% include "includes/form_fields.html" %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Show report</button>
+      {% if summary %}<button class="btn btn-outline-primary" type="submit" name="download" value="1">
+        <i class="bi bi-download" aria-hidden="true"></i> Download CSV</button>{% endif %}
+    </div>
+  </form>
+</div>
+
+{% if summary %}
+<div class="row g-3 mb-3">
+  {% for label, value in summary %}
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">{{ label }}</div><div class="ee-stat ee-stat-sm text-break">{{ value }}</div></div></div>
+  {% endfor %}
+</div>
+{% if rows %}
+<p class="small text-secondary">{% if total > preview_limit %}Showing the first {{ preview_limit }} of {{ total }} rows. The CSV file has them all.{% else %}{{ total }} row{{ total|pluralize }}.{% endif %}</p>
+<div class="ee-card">{% include "administration/_table.html" %}</div>
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-file-earmark-bar-graph" title="Nothing in this period" text="Choose a longer period or another report." %}
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Cancel booking{% endblock %}
+{% block dashboard %}
+<div class="ee-card p-4">
+  <h1 class="h4">Cancel this booking?</h1>
+  <p class="fw-semibold text-break mb-1">{{ registration.event.title }}</p>
+  <p class="text-secondary">{{ registration.number_of_tickets }} ticket{{ registration.number_of_tickets|pluralize }}, reference {{ registration.registration_number }}. Your places will be released to others and your tickets will stop working.</p>
+  <form method="post" class="d-flex flex-wrap gap-2" data-loading>
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, cancel booking</button>
+    <a class="btn btn-outline-primary" href="{% url 'registrations:detail' registration.registration_number %}">Keep booking</a>
+  </form>
+</div>
+{% endblock %}

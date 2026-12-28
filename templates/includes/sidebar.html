@@ -1,0 +1,147 @@
+{# Only pages that exist are listed; each later phase adds its own links. #}
+{% with current=request.resolver_match.view_name %}
+<aside class="offcanvas-lg offcanvas-start ee-sidebar" id="sidebar" tabindex="-1" aria-labelledby="sidebar-title">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5" id="sidebar-title">Dashboard</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="ee-card w-100 p-2" aria-label="Dashboard">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        {% include "includes/avatar.html" %}
+        <div class="min-w-0">
+          <div class="fw-semibold text-break">{{ user.get_full_name|default:user.username }}</div>
+          <div class="small text-secondary">{{ user.get_role_display }}</div>
+        </div>
+      </div>
+      <ul class="list-unstyled mb-0">
+        <li>
+          <a class="ee-side-link {% if current == 'accounts:visitor_dashboard' or current == 'organizers:dashboard' or current == 'administration:dashboard' %}active{% endif %}"
+             href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i> Overview</a>
+        </li>
+        {% if user.is_visitor %}
+        <li>
+          <a class="ee-side-link {% if current == 'registrations:list' or current == 'registrations:detail' or current == 'registrations:cancel' or current == 'tickets:detail' %}active{% endif %}"
+             href="{% url 'registrations:list' %}"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> My bookings</a>
+        </li>
+        {% endif %}
+        {% if user.is_organizer %}
+        <li>
+          <a class="ee-side-link {% if current == 'events:list' or current == 'events:manage' or current == 'events:edit' %}active{% endif %}"
+             href="{% url 'events:list' %}"><i class="bi bi-calendar-event" aria-hidden="true"></i> My events</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'events:create' %}active{% endif %}"
+             href="{% url 'events:create' %}"><i class="bi bi-plus-square" aria-hidden="true"></i> Create event</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'registrations:organizer_list' %}active{% endif %}"
+             href="{% url 'registrations:organizer_list' %}"><i class="bi bi-people" aria-hidden="true"></i> Registrations</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'tickets:organizer_list' %}active{% endif %}"
+             href="{% url 'tickets:organizer_list' %}"><i class="bi bi-qr-code" aria-hidden="true"></i> Tickets</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if request.resolver_match.app_name == 'checkin' %}active{% endif %}"
+             href="{% url 'checkin:home' %}"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Check-in</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'categories:list' %}active{% endif %}"
+             href="{% url 'categories:list' %}"><i class="bi bi-tags" aria-hidden="true"></i> Categories</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'venues:list' %}active{% endif %}"
+             href="{% url 'venues:list' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Venues</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'organizers:organization' %}active{% endif %}"
+             href="{% url 'organizers:organization' %}"><i class="bi bi-building" aria-hidden="true"></i> Organization</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'organizers:analytics' %}active{% endif %}"
+             href="{% url 'organizers:analytics' %}"><i class="bi bi-bar-chart" aria-hidden="true"></i> Analytics</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'organizers:settings' %}active{% endif %}"
+             href="{% url 'organizers:settings' %}"><i class="bi bi-gear" aria-hidden="true"></i> Settings</a>
+        </li>
+        {% endif %}
+        {% if user.is_platform_admin %}
+        <li>
+          <a class="ee-side-link {% if current == 'administration:users' or current == 'administration:user_active' %}active{% endif %}"
+             href="{% url 'administration:users' %}"><i class="bi bi-people" aria-hidden="true"></i> Users</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if 'organizer' in current and request.resolver_match.app_name == 'administration' %}active{% endif %}"
+             href="{% url 'administration:organizers' %}"><i class="bi bi-building" aria-hidden="true"></i> Organizers</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if 'event' in current and request.resolver_match.app_name == 'administration' %}active{% endif %}"
+             href="{% url 'administration:events' %}"><i class="bi bi-calendar-event" aria-hidden="true"></i> Events</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if 'categor' in current and request.resolver_match.app_name == 'administration' %}active{% endif %}"
+             href="{% url 'administration:categories' %}"><i class="bi bi-tags" aria-hidden="true"></i> Categories</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if 'venue' in current and request.resolver_match.app_name == 'administration' %}active{% endif %}"
+             href="{% url 'administration:venues' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Venues</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if 'registration' in current and request.resolver_match.app_name == 'administration' %}active{% endif %}"
+             href="{% url 'administration:registrations' %}"><i class="bi bi-person-check" aria-hidden="true"></i> Registrations</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:tickets' %}active{% endif %}"
+             href="{% url 'administration:tickets' %}"><i class="bi bi-qr-code" aria-hidden="true"></i> Tickets</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:checkins' or request.resolver_match.app_name == 'checkin' %}active{% endif %}"
+             href="{% url 'administration:checkins' %}"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> Check-in</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:announce' %}active{% endif %}"
+             href="{% url 'administration:announce' %}"><i class="bi bi-send" aria-hidden="true"></i> Send notification</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:reports' %}active{% endif %}"
+             href="{% url 'administration:reports' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:settings' %}active{% endif %}"
+             href="{% url 'administration:settings' %}"><i class="bi bi-gear" aria-hidden="true"></i> Settings</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'administration:audit' %}active{% endif %}"
+             href="{% url 'administration:audit' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Audit log</a>
+        </li>
+        {% endif %}
+        <li>
+          <a class="ee-side-link {% if current == 'notifications:list' %}active{% endif %}"
+             href="{% url 'notifications:list' %}"><i class="bi bi-bell" aria-hidden="true"></i> Notifications
+            {% if unread_notifications %}<span class="badge text-bg-danger ms-auto">{{ unread_notifications }}<span class="visually-hidden"> unread</span></span>{% endif %}</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'accounts:profile' %}active{% endif %}"
+             href="{% url 'accounts:profile' %}"><i class="bi bi-person" aria-hidden="true"></i> Profile</a>
+        </li>
+        <li>
+          <a class="ee-side-link {% if current == 'accounts:password_change' %}active{% endif %}"
+             href="{% url 'accounts:password_change' %}"><i class="bi bi-key" aria-hidden="true"></i> Change password</a>
+        </li>
+        {% if user.is_platform_admin and user.is_staff and perms.core.view_contactmessage %}
+        <li>
+          <a class="ee-side-link" href="{% url 'admin:core_contactmessage_changelist' %}"><i class="bi bi-envelope" aria-hidden="true"></i> Messages</a>
+        </li>
+        {% endif %}
+        {% if user.is_platform_admin and user.is_staff %}
+        <li>
+          <a class="ee-side-link" href="{% url 'admin:index' %}"><i class="bi bi-database-gear" aria-hidden="true"></i> Django admin</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</aside>
+{% endwith %}

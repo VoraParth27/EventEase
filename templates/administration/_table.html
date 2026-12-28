@@ -1,0 +1,34 @@
+{# Rows are built in the view. Each cell has a label that is shown when the table stacks. #}
+<div class="table-responsive">
+  <table class="table ee-table ee-stack ee-stack-wide">
+    <thead>
+      <tr>
+        {% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}
+        {% if with_actions %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        {% for cell in row.cells %}
+        <td data-label="{{ cell.label }}">
+          <div>
+            {% if cell.badge %}<span class="ee-badge ee-badge-{{ cell.badge }}">{{ cell.text }}</span>
+            {% elif cell.url %}<a class="ee-inline-link" href="{{ cell.url }}">{{ cell.text }}</a>
+            {% else %}{{ cell.text }}{% endif %}
+            {% if cell.sub %}<div class="small text-secondary">{{ cell.sub }}</div>{% endif %}
+          </div>
+        </td>
+        {% endfor %}
+        {% if with_actions %}
+        <td data-label="{% if row.actions %}Actions{% endif %}">
+          <div class="d-flex flex-wrap gap-2">
+            {% for item in row.actions %}{% include "administration/_action.html" %}{% endfor %}
+          </div>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

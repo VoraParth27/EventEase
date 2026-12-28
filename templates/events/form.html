@@ -1,0 +1,18 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}{{ heading }}{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3 text-break">{{ heading }}</h1>
+{% if no_categories %}
+<div class="alert alert-warning">There are no categories yet. An administrator must add one before you can save an event.</div>
+{% endif %}
+<div class="ee-card p-4">
+  <form method="post" enctype="multipart/form-data" novalidate data-loading>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button class="btn btn-primary" type="submit">Save event</button>
+      <a class="btn btn-outline-primary" href="{% url 'events:list' %}">Back to my events</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

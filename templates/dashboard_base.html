@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{% block heading_title %}Dashboard{% endblock %} | EventEase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <button class="btn btn-outline-primary d-lg-none w-100" type="button" data-bs-toggle="offcanvas"
+              data-bs-target="#sidebar" aria-controls="sidebar">
+        <i class="bi bi-layout-sidebar" aria-hidden="true"></i> Dashboard menu
+      </button>
+      {% include "includes/sidebar.html" %}
+    </div>
+    <div class="col-lg-9">
+      {% block dashboard %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360">
+  <circle cx="340" cy="80" r="70" fill="#635BDB" opacity=".35"/>
+  <circle cx="90" cy="290" r="52" fill="#A78BFA" opacity=".28"/>
+  <g transform="rotate(8 220 180)" opacity=".55">
+    <rect x="70" y="100" width="300" height="160" rx="20" fill="#635BDB"/>
+  </g>
+  <g transform="rotate(-5 220 180)">
+    <path d="M90 100h260a20 20 0 0 1 20 20v35a25 25 0 0 0 0 50v35a20 20 0 0 1-20 20H90a20 20 0 0 1-20-20v-35a25 25 0 0 0 0-50v-35a20 20 0 0 1 20-20z" fill="#FFFFFF"/>
+    <path d="M270 114v132" stroke="#A78BFA" stroke-width="3" stroke-dasharray="6 9" stroke-linecap="round"/>
+    <rect x="112" y="128" width="62" height="14" rx="7" fill="#635BDB"/>
+    <rect x="112" y="162" width="132" height="18" rx="9" fill="#171B3B"/>
+    <rect x="112" y="192" width="104" height="10" rx="5" fill="#E5E7F0"/>
+    <rect x="112" y="212" width="80" height="10" rx="5" fill="#E5E7F0"/>
+    <circle cx="320" cy="180" r="28" fill="#F5F6FC"/>
+    <path d="m307 181 9 9 18-19" fill="none" stroke="#16A085" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

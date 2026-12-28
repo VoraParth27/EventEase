@@ -1,0 +1,13 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Profile{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Your profile</h1>
+<div class="ee-card p-4">
+  <p class="text-secondary">Username: <strong class="text-break">{{ user.username }}</strong> (cannot be changed)</p>
+  <form method="post" enctype="multipart/form-data" novalidate data-loading>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary mt-4" type="submit">Save changes</button>
+  </form>
+</div>
+{% endblock %}
