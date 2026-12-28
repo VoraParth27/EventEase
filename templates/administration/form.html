@@ -1,0 +1,16 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}{{ title }}{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-2">{{ title }}</h1>
+{% if intro %}<p class="text-secondary">{{ intro }}</p>{% endif %}
+<div class="ee-card p-4">
+  <form method="post" enctype="multipart/form-data" novalidate data-loading>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button class="btn btn-primary" type="submit">{{ button }}</button>
+      {% if back %}<a class="btn btn-outline-primary" href="{{ back }}">Cancel</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Send notification{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-2">Send notification</h1>
+<p class="text-secondary">It appears in EventEase under Notifications. Nothing is emailed.</p>
+<div class="ee-card p-4">
+  {% if preview %}
+  <h2 class="h5">Check before sending</h2>
+  <p>This goes to <strong>{{ preview.count }}</strong> {{ preview.count|pluralize:"person,people" }}. It cannot be recalled.</p>
+  <div class="border rounded p-3 mb-3 text-break">
+    <div class="fw-semibold">{{ preview.title }}</div>
+    {{ preview.message|linebreaks }}
+  </div>
+  <form method="post" data-loading>
+    {% csrf_token %}
+    {% for field in form %}{{ field.as_hidden }}{% endfor %}
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" type="submit" name="step" value="send">Send now</button>
+      <button class="btn btn-outline-primary" type="submit" name="step" value="edit">Change message</button>
+    </div>
+  </form>
+  {% else %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary mt-4" type="submit" name="step" value="preview">Preview</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

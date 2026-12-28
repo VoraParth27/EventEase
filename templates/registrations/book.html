@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Book tickets{% endblock %}
+{% block column %}col-md-9 col-lg-7 col-xl-6{% endblock %}
+{% block card %}
+<h1 class="h3 mb-3">Book tickets</h1>
+{% include "registrations/_summary.html" %}
+<p class="mt-3">{{ event.ticket_price|price }} per ticket &middot; {{ seats_left }} place{{ seats_left|pluralize }} left</p>
+<form method="get" novalidate>
+  {% include "includes/form_fields.html" %}
+  <div class="d-grid gap-2 mt-4">
+    <button class="btn btn-primary" type="submit">Review booking</button>
+    <a class="btn btn-outline-primary" href="{% url 'events:detail' event.slug %}">Back to event</a>
+  </div>
+</form>
+{% endblock %}

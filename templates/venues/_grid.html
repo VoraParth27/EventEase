@@ -1,0 +1,29 @@
+{% load event_extras %}
+{% if page.object_list %}
+<div class="row g-3">
+  {% for venue in page %}
+  <div class="col-md-6 col-xl-4">
+    <article class="ee-card ee-card-hover h-100 overflow-hidden d-flex flex-column position-relative">
+      {% with picture=venue.image|image_url %}
+      {% if picture %}
+      <img class="ee-banner" src="{{ picture }}" alt="" loading="lazy">
+      {% else %}
+      <div class="ee-banner ee-banner-empty" aria-hidden="true"><i class="bi bi-geo-alt"></i></div>
+      {% endif %}
+      {% endwith %}
+      <div class="p-3 text-break d-flex flex-column gap-2 flex-grow-1">
+        <h2 class="h5 mb-0"><a class="stretched-link ee-card-title" href="{% url 'venues:detail' venue.pk %}">{{ venue.name }}</a></h2>
+        <address class="small text-secondary mb-0">{{ venue.address }}, {{ venue.city }}, {{ venue.state }} {{ venue.postal_code }}, {{ venue.country }}</address>
+        <div class="d-flex justify-content-between flex-wrap gap-2 small fw-semibold mt-auto">
+          <span>Capacity: {{ venue.capacity }}</span>
+          <span>{{ venue.event_count }} upcoming event{{ venue.event_count|pluralize }}</span>
+        </div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-geo-alt" title="No venues yet" text="Venues will appear here once they are added." %}
+{% endif %}

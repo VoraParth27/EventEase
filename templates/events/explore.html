@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Explore events | EventEase{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <h1 class="mb-3">Explore events</h1>
+
+  <form class="ee-card p-3 p-lg-4 mb-4" method="get" action="{% url 'events:explore' %}" role="search" data-loading>
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg">
+        <label class="form-label" for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+        {{ form.q }}
+      </div>
+      <div class="col col-lg-auto d-grid">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+      </div>
+      <div class="col-auto d-lg-none">
+        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filters"
+                aria-controls="filters" aria-expanded="{{ extra_open|yesno:'true,false' }}">
+          <i class="bi bi-sliders" aria-hidden="true"></i> Filters
+        </button>
+      </div>
+    </div>
+    <div class="collapse d-lg-block{% if extra_open %} show{% endif %}" id="filters">
+      <div class="row g-3 pt-3">
+        {% for field in form %}
+        {% if field.name != "q" %}
+        <div class="col-sm-6 col-lg">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <div class="col-12 d-grid d-sm-block">
+          <button class="btn btn-primary" type="submit">Apply filters</button>
+        </div>
+      </div>
+    </div>
+    {% if form.errors %}
+    <div class="alert alert-danger mt-3 mb-0" role="alert">
+      {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+    </div>
+    {% endif %}
+  </form>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <p class="mb-0" role="status"><strong>{{ page.paginator.count }}</strong> event{{ page.paginator.count|pluralize }}{% if filtering %} match{{ page.paginator.count|pluralize:"es," }} your search{% endif %}</p>
+    {% if filtering or form.errors %}<a class="btn btn-outline-primary btn-sm" href="{% url 'events:explore' %}">Clear filters</a>{% endif %}
+  </div>
+
+  {% if page.object_list %}
+  <h2 class="visually-hidden">Results</h2>
+  <div class="row g-4">
+    {% for event in page %}<div class="col-md-6 col-lg-4">{% include "includes/event_card.html" %}</div>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% elif filtering %}
+  {% include "includes/empty_state.html" with icon="bi-search" title="No events match" text="Try fewer filters or a different date." %}
+  {% else %}
+  {% include "includes/empty_state.html" with icon="bi-calendar-event" title="No upcoming events yet" text="Approved and published events will be listed here." %}
+  {% endif %}
+</div>
+{% endblock %}

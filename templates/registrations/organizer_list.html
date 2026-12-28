@@ -1,0 +1,43 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Registrations{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Registrations</h1>
+<form method="get" class="ee-card p-3 mb-3">
+  <label class="form-label" for="event">Event</label>
+  <div class="d-flex flex-column flex-sm-row gap-2">
+    <select class="form-select" id="event" name="event">
+      <option value="">All my events</option>
+      {% for event in events %}<option value="{{ event.pk }}" {% if event.pk == selected.pk %}selected{% endif %}>{{ event.title }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Show</button>
+  </div>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Active bookings</div><div class="ee-stat">{{ totals.registrations }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Tickets booked</div><div class="ee-stat">{{ totals.tickets }}</div></div></div>
+  <div class="col-12 col-md-4"><div class="ee-card p-3 h-100"><div class="text-secondary small">Reserved, unpaid</div><div class="ee-stat text-break">{% if totals.reserved_value %}{{ totals.reserved_value|price }}{% else %}0{% endif %}</div></div></div>
+</div>
+{% if page.object_list %}
+{# Below 992px each row becomes a labelled block (see .ee-stack in the stylesheet). #}
+<div class="ee-card table-responsive">
+  <table class="table ee-table ee-stack">
+    <thead><tr><th scope="col">Booking</th><th scope="col">Visitor</th><th scope="col">Event</th><th scope="col">Tickets</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for booking in page %}{% with state=booking.state %}
+      <tr>
+        <td data-label="Booking"><div><span class="text-nowrap fw-semibold">{{ booking.registration_number }}</span><br><span class="small text-secondary text-nowrap">{{ booking.created_at|date:"j M Y" }}</span></div></td>
+        <td data-label="Visitor"><div>{{ booking.visitor.get_full_name|default:booking.visitor.username }}<br><span class="small text-secondary">{{ booking.visitor.email }}</span></div></td>
+        <td data-label="Event"><div>{{ booking.event.title }}</div></td>
+        <td data-label="Tickets"><div>{{ booking.number_of_tickets }}<br><span class="small text-secondary text-nowrap">{{ booking.total_amount|price }}</span></div></td>
+        <td data-label="Status"><div><span class="ee-badge ee-badge-{{ state.1 }}">{{ state.0 }}</span></div></td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-people" title="No registrations yet" text="Bookings for your events will appear here." %}
+{% endif %}
+{% endblock %}

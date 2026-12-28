@@ -1,0 +1,7 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Categories{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-1">Categories</h1>
+<p class="text-secondary">Categories are managed by administrators.</p>
+{% include "categories/_grid.html" %}
+{% endblock %}

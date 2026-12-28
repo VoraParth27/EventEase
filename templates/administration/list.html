@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}{{ title }}{% endblock %}
+{% block dashboard %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="h3 mb-0">{{ title }}</h1>
+  {% if add %}<a class="btn btn-primary" href="{{ add.1 }}">{{ add.0 }}</a>{% endif %}
+</div>
+{% if intro %}<p class="text-secondary">{{ intro }}</p>{% endif %}
+
+{% if tabs %}
+<ul class="nav nav-pills mb-3">
+  {% for label, url, active in tabs %}
+  <li class="nav-item"><a class="nav-link {% if active %}active{% endif %}" href="{{ url }}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form method="get" class="ee-card p-3 mb-3" role="search">
+  {% if source %}<input type="hidden" name="source" value="{{ source }}">{% endif %}
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md">
+      <label class="form-label" for="q">{{ search_label }}</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ query }}" maxlength="100">
+    </div>
+    {% for filter in filters %}
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="filter-{{ filter.name }}">{{ filter.label }}</label>
+      <select class="form-select" id="filter-{{ filter.name }}" name="{{ filter.name }}">
+        <option value="">All</option>
+        {% for key, label in filter.choices %}
+        <option value="{{ key }}" {% if key == filter.value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+    <div class="col-12 col-md-auto d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Search</button>
+      {% if filtered %}<a class="btn btn-outline-primary" href="{{ request.path }}{% if source %}?source={{ source }}{% endif %}">Clear</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+{% if rows %}
+<p class="small text-secondary">{{ page.paginator.count }} found</p>
+<div class="ee-card">
+  {% include "administration/_table.html" with with_actions=has_actions %}
+</div>
+{% include "includes/pagination.html" %}
+{% elif filtered %}
+{% include "includes/empty_state.html" with icon="bi-search" title="Nothing matches" text="Try another search or filter." %}
+{% else %}
+{% include "includes/empty_state.html" with icon=empty.0 title=empty.1 text=empty.2 %}
+{% endif %}
+{% endblock %}

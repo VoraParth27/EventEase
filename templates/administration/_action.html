@@ -1,0 +1,8 @@
+{% if item.post %}
+<form method="post" action="{{ item.url }}" class="d-flex" data-loading>
+  {% csrf_token %}
+  <button class="btn btn-{{ item.style }}" type="submit">{{ item.label }}{% if item.about %}<span class="visually-hidden"> {{ item.about }}</span>{% endif %}</button>
+</form>
+{% else %}
+<a class="btn btn-{{ item.style }}" href="{{ item.url }}">{{ item.label }}{% if item.about %}<span class="visually-hidden"> {{ item.about }}</span>{% endif %}</a>
+{% endif %}

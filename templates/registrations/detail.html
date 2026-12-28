@@ -1,0 +1,53 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Booking {{ registration.registration_number }}{% endblock %}
+{% block dashboard %}
+{% with event=registration.event state=registration.state %}
+<p class="mb-2"><a class="btn btn-outline-primary" href="{% url 'registrations:list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> My bookings</a></p>
+<h1 class="h3 mb-2">Booking <span class="text-nowrap">{{ registration.registration_number }}</span></h1>
+<p><span class="ee-badge ee-badge-{{ state.1 }}">{{ state.0 }}</span></p>
+<div class="ee-card p-4">
+  {% include "registrations/_summary.html" %}
+  <dl class="row border-top pt-3 mt-3">
+    <dt class="col-sm-4">Tickets</dt><dd class="col-sm-8">{{ registration.number_of_tickets }}</dd>
+    <dt class="col-sm-4">Total</dt><dd class="col-sm-8">{{ registration.total_amount|price }}
+      {% if registration.booking_status == "reserved" %}<strong>(not paid)</strong>{% endif %}</dd>
+    <dt class="col-sm-4">Booked on</dt><dd class="col-sm-8">{{ registration.created_at|date:"j M Y, g:i A" }}</dd>
+    {% if registration.cancelled_at %}
+    <dt class="col-sm-4">Cancelled on</dt><dd class="col-sm-8">{{ registration.cancelled_at|date:"j M Y, g:i A" }}</dd>
+    {% endif %}
+    <dt class="col-sm-4">Organizer</dt><dd class="col-sm-8 text-break">{{ event.organizer.organization_name }} &middot; {{ event.organizer.contact_email }}</dd>
+  </dl>
+  <div class="d-flex flex-wrap gap-2">
+    {% if is_public %}<a class="btn btn-outline-primary" href="{% url 'events:detail' event.slug %}">View event</a>{% endif %}
+    {% if registration.can_cancel %}<a class="btn btn-outline-danger" href="{% url 'registrations:cancel' registration.registration_number %}">Cancel booking</a>{% endif %}
+  </div>
+  {% if registration.has_check_ins and registration.booking_status != "cancelled" %}
+  <p class="small text-secondary mt-3 mb-0">A ticket from this booking has been used, so it can no longer be cancelled.</p>
+  {% endif %}
+  {% if not is_public and event.status != "cancelled" and not event.is_over %}
+  <p class="small text-secondary mt-3 mb-0">This event is not publicly listed at the moment.</p>
+  {% endif %}
+</div>
+{% if tickets %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-2">
+  <h2 class="h5 mb-0">Your tickets</h2>
+  {% if can_download %}
+  <a class="btn btn-primary" href="{% url 'tickets:booking_pdf' registration.registration_number %}"><i class="bi bi-download" aria-hidden="true"></i> Download {% if tickets|length > 1 %}all {% endif %}(PDF)</a>
+  {% endif %}
+</div>
+<ul class="list-group ee-card">
+  {% for ticket in tickets %}{% with ticket_state=ticket.state %}
+  <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+      <div class="fw-semibold">{{ ticket.ticket_number }}</div>
+      <span class="ee-badge ee-badge-{{ ticket_state.1 }}">{{ ticket_state.0 }}</span>
+      {% if ticket.is_usable and ticket.is_unpaid %}<span class="ee-badge ee-badge-warning">Unpaid</span>{% endif %}
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'tickets:detail' ticket.ticket_number %}">{% if ticket.is_usable %}Show QR code{% else %}View{% endif %}<span class="visually-hidden"> for ticket {{ ticket.ticket_number }}</span></a>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+{% endblock %}

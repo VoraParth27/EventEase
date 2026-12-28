@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load event_extras %}
+{% block title %}{{ venue.name }}, {{ venue.city }} | EventEase{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <p class="mb-2"><a class="btn btn-outline-primary" href="{% url 'venues:list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> All venues</a></p>
+  <section class="ee-card overflow-hidden mb-4" aria-labelledby="venue-title">
+    {% with picture=venue.image|image_url %}
+    {% if picture %}
+    <img class="ee-banner ee-banner-wide" src="{{ picture }}" alt="Photo of {{ venue.name }}">
+    {% endif %}
+    {% endwith %}
+    <div class="p-4 text-break">
+      <h1 class="h3" id="venue-title">{{ venue.name }}</h1>
+      <address class="mb-2"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i> {{ venue.address }}, {{ venue.city }}, {{ venue.state }} {{ venue.postal_code }}, {{ venue.country }}</address>
+      <p class="fw-semibold mb-0">Capacity: {{ venue.capacity }}</p>
+      {% if venue.description %}<div class="text-secondary mt-2">{{ venue.description|linebreaks }}</div>{% endif %}
+    </div>
+  </section>
+  <h2 class="h4 mb-3">Upcoming events here</h2>
+  {% include "includes/event_grid.html" with text="Nothing is scheduled at this venue right now." %}
+</div>
+{% endblock %}

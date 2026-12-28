@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load event_extras %}
+{% block title %}{{ category.name }} events | EventEase{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <p class="mb-2"><a class="btn btn-outline-primary" href="{% url 'categories:list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> All categories</a></p>
+  <header class="ee-card p-4 mb-4 d-flex flex-column flex-sm-row gap-3 align-items-start">
+    {% with picture=category.image|image_url %}
+    {% if picture %}
+    <img class="ee-preview" src="{{ picture }}" alt="">
+    {% else %}
+    <span class="ee-icon flex-shrink-0"><i class="bi bi-tag" aria-hidden="true"></i></span>
+    {% endif %}
+    {% endwith %}
+    <div class="min-w-0 text-break">
+      <h1 class="h3">{{ category.name }}</h1>
+      {% if category.description %}<p class="text-secondary mb-0">{{ category.description }}</p>{% endif %}
+    </div>
+  </header>
+  <h2 class="h4 mb-3">Upcoming events</h2>
+  {% include "includes/event_grid.html" with text="Nothing is scheduled in this category right now." %}
+</div>
+{% endblock %}

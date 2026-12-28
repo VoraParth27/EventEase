@@ -1,0 +1,12 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Organization{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Organization details</h1>
+<div class="ee-card p-4">
+  <form method="post" enctype="multipart/form-data" novalidate data-loading>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary mt-4" type="submit">Save details</button>
+  </form>
+</div>
+{% endblock %}

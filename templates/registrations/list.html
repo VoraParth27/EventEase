@@ -1,0 +1,15 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}My bookings{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">My bookings</h1>
+{% if page.object_list %}
+<h2 class="visually-hidden">Booking history</h2>
+<ul class="list-unstyled d-grid gap-3 mb-0">
+  {% for booking in page %}{% include "registrations/_booking_item.html" %}{% endfor %}
+</ul>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-ticket-perforated" title="No bookings yet" text="Events you book will appear here." %}
+<p class="mt-3"><a class="btn btn-primary" href="{% url 'events:explore' %}">Explore events</a></p>
+{% endif %}
+{% endblock %}

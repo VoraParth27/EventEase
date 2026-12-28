@@ -1,0 +1,29 @@
+{% load event_extras %}
+<article class="ee-card ee-card-hover h-100 overflow-hidden d-flex flex-column position-relative">
+  {% with banner=event.banner|image_url %}
+  {% if banner %}
+  <img class="ee-banner" src="{{ banner }}" alt="" loading="lazy">
+  {% else %}
+  <div class="ee-banner ee-banner-empty" aria-hidden="true"><i class="bi bi-calendar-event"></i></div>
+  {% endif %}
+  {% endwith %}
+  <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+    <div><span class="ee-badge ee-badge-info">{{ event.category.name }}</span></div>
+    {# stretched-link makes the whole card open the event #}
+    <h3 class="h5 mb-0 text-break"><a class="stretched-link ee-card-title" href="{% url 'events:detail' event.slug %}">{{ event.title }}</a></h3>
+    <ul class="list-unstyled text-secondary small mb-0">
+      <li><i class="bi bi-clock me-1" aria-hidden="true"></i> {{ event.start_date|date:"D, j M Y, g:i A" }}</li>
+      <li><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+        {% if event.event_type == "online" %}Online{% else %}{{ event.venue.name }}, {{ event.venue.city }}{% if event.event_type == "hybrid" %} and online{% endif %}{% endif %}
+      </li>
+    </ul>
+    {% with availability=event.availability %}
+    <div><span class="ee-badge ee-badge-{{ availability.1 }}">{{ availability.0 }}</span></div>
+    {% endwith %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-auto">
+      <strong>{{ event.ticket_price|price }}</strong>
+      <a class="ee-inline-link small text-break ee-above-stretched" href="{% url 'organizers:public' event.organizer.pk %}">{{ event.organizer.organization_name }}</a>
+    </div>
+    <a class="btn btn-outline-primary w-100 ee-above-stretched" href="{% url 'events:detail' event.slug %}">View details<span class="visually-hidden"> of {{ event.title }}</span></a>
+  </div>
+</article>

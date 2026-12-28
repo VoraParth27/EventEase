@@ -1,0 +1,46 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+{% block dashboard %}
+{% with registration=ticket.registration visitor=ticket.registration.visitor %}
+<a class="btn btn-outline-primary mb-2" href="{% url 'checkin:door' event.pk %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to the door</a>
+<article class="ee-card overflow-hidden">
+  {# The verdict is first and large, so it can be read at a glance. #}
+  {% if problem %}
+  <div class="ee-verdict ee-verdict-no" role="alert"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i><div><strong>Do not admit</strong><span>{{ problem }}</span></div></div>
+  {% elif ticket.is_unpaid %}
+  <div class="ee-verdict ee-verdict-warn" role="status"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div><strong>UNPAID</strong><span>No payment has been received for this booking.</span></div></div>
+  {% else %}
+  <div class="ee-verdict ee-verdict-yes" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div><strong>Valid ticket</strong><span>Ready to admit.</span></div></div>
+  {% endif %}
+  <div class="p-4">
+    <h1 class="h4 text-break mb-3">{{ visitor.get_full_name|default:visitor.username }}</h1>
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break">{{ visitor.email }}</dd>
+      <dt class="col-sm-4">Event</dt><dd class="col-sm-8 text-break">{{ event.title }}</dd>
+      <dt class="col-sm-4">Ticket</dt><dd class="col-sm-8">{{ ticket.ticket_number }}</dd>
+      <dt class="col-sm-4">Booking</dt><dd class="col-sm-8">{{ registration.registration_number }} ({{ registration.number_of_tickets }} ticket{{ registration.number_of_tickets|pluralize }})</dd>
+      {% if ticket.is_unpaid %}<dt class="col-sm-4">Booking total</dt><dd class="col-sm-8">{{ registration.total_amount|price }} <strong>(not paid)</strong></dd>{% endif %}
+    </dl>
+    {% if not problem %}
+    <form method="post" class="mt-3" data-loading>
+      {% csrf_token %}
+      {% if ticket.is_unpaid %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="unpaid_confirmed" value="1" id="unpaid_confirmed" required>
+        <label class="form-check-label" for="unpaid_confirmed">I know this ticket is unpaid and am admitting this person anyway.</label>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary btn-lg w-100" type="submit">Admit</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% if others %}
+<h2 class="h6 mt-4">Not yet checked in on the same booking</h2>
+<div class="d-flex flex-wrap gap-2">
+  {% for other in others %}<a class="btn btn-outline-primary" href="{% url 'checkin:ticket' event.pk other.ticket_number %}">{{ other.ticket_number }}</a>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "dashboard_base.html" %}
+{% load static %}
+{% block heading_title %}Check-in: {{ event.title }}{% endblock %}
+{% block dashboard %}
+<a class="btn btn-outline-primary mb-2" href="{% url 'checkin:home' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> All events</a>
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div class="min-w-0">
+    <h1 class="h3 mb-1 text-break">{{ event.title }}</h1>
+    <div class="text-secondary small">{{ event.start_date|date:"D, j M Y, g:i A" }}</div>
+  </div>
+  <div class="ee-card px-3 py-2 text-center"><div class="ee-stat">{{ admitted }} / {{ total }}</div><div class="small text-secondary">checked in</div></div>
+</div>
+
+{% if problem %}
+<div class="alert alert-warning" role="status"><strong>Check-in is closed.</strong> {{ problem }}</div>
+{% else %}
+<div class="ee-card p-3 mb-3" data-scanner>
+  <h2 class="h5">Scan a ticket</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="button" data-scan-start><i class="bi bi-camera" aria-hidden="true"></i> Start camera</button>
+    <button class="btn btn-outline-primary" type="button" data-scan-stop hidden>Stop camera</button>
+  </div>
+  <video class="ee-camera mt-3" playsinline muted hidden aria-label="Camera view"></video>
+  <p class="small text-secondary mt-2 mb-0" role="status" data-scan-status></p>
+</div>
+{% endif %}
+
+<form class="ee-card p-3 mb-3" id="lookup-form" method="post" action="{% url 'checkin:lookup' event.pk %}">
+  {% csrf_token %}
+  <label class="form-label h5" for="q">Look up a ticket</label>
+  <div class="d-flex flex-column flex-sm-row gap-2">
+    <input class="form-control" type="text" id="q" name="q" maxlength="100" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn btn-primary" type="submit">Find</button>
+  </div>
+  <div class="form-text">Ticket number, booking reference, or the visitor's name or email.</div>
+</form>
+
+<h2 class="h5">Checked in</h2>
+{% if page.object_list %}
+<div class="ee-card table-responsive">
+  <table class="table ee-table ee-stack">
+    <thead><tr><th scope="col">Time</th><th scope="col">Visitor</th><th scope="col">Ticket</th><th scope="col">Entry</th></tr></thead>
+    <tbody>
+      {% for entry in page %}{% with visitor=entry.ticket.registration.visitor %}
+      <tr>
+        <td data-label="Time"><div><span class="text-nowrap">{{ entry.checkin_time|date:"j M, g:i A" }}</span></div></td>
+        <td data-label="Visitor"><div>{{ visitor.get_full_name|default:visitor.username }}</div></td>
+        <td data-label="Ticket"><div><span class="text-nowrap">{{ entry.ticket.ticket_number }}</span></div></td>
+        <td data-label="Entry"><div><span class="ee-badge ee-badge-{% if entry.status == 'admitted_unpaid' %}warning{% else %}success{% endif %}">{{ entry.get_status_display }}</span><br><span class="small text-secondary">by {{ entry.checked_in_by.get_full_name|default:entry.checked_in_by.username }}</span></div></td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-door-open" title="Nobody has checked in yet" text="Entries appear here as tickets are admitted." %}
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+{% if not problem %}
+<script src="{% static 'vendor/jsqr/jsQR.js' %}"></script>
+<script src="{% static 'js/scanner.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load event_extras %}
+{% if categories %}
+<div class="row g-3">
+  {% for category in categories %}
+  <div class="col-sm-6 col-xl-4">
+    <article class="ee-card ee-card-hover h-100 p-3 d-flex gap-3 align-items-start position-relative">
+      {% with picture=category.image|image_url %}
+      {% if picture %}
+      <img class="ee-preview" src="{{ picture }}" alt="" loading="lazy">
+      {% else %}
+      <span class="ee-icon flex-shrink-0"><i class="bi bi-tag" aria-hidden="true"></i></span>
+      {% endif %}
+      {% endwith %}
+      <div class="min-w-0">
+        <h3 class="h5 mb-1 text-break"><a class="stretched-link ee-card-title" href="{% url 'categories:detail' category.slug %}">{{ category.name }}</a></h3>
+        {% if category.description %}<p class="small text-secondary mb-1">{{ category.description }}</p>{% endif %}
+        <div class="small fw-semibold">{{ category.event_count }} upcoming event{{ category.event_count|pluralize }}</div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-grid" title="No categories yet" text="Event categories will appear here once they are added." %}
+{% endif %}

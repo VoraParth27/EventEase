@@ -1,0 +1,21 @@
+{% extends "auth_base.html" %}
+{% block heading_title %}Contact us{% endblock %}
+{% block column %}col-md-9 col-lg-7 col-xl-6{% endblock %}
+{% block card %}
+<h1 class="h3 mb-1">Contact us</h1>
+<p class="text-secondary mb-4">Send a message to the EventEase administrators. For questions about one event,
+  email its organizer from the event page.</p>
+{% if platform.support_email or platform.support_phone %}
+<ul class="list-unstyled mb-4">
+  {% if platform.support_email %}<li><i class="bi bi-envelope me-2" aria-hidden="true"></i><a
+    href="mailto:{{ platform.support_email }}">{{ platform.support_email }}</a></li>{% endif %}
+  {% if platform.support_phone %}<li><i class="bi bi-telephone me-2" aria-hidden="true"></i><a
+    href="tel:{{ platform.support_phone }}">{{ platform.support_phone }}</a></li>{% endif %}
+</ul>
+{% endif %}
+<form method="post" novalidate data-loading>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="d-grid mt-4"><button class="btn btn-primary" type="submit">Send message</button></div>
+</form>
+{% endblock %}

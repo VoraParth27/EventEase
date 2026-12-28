@@ -1,0 +1,58 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Administration{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Platform overview</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Total users</div><div class="ee-stat">{{ stats.total_users }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Visitors</div><div class="ee-stat">{{ stats.visitors }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Organizers</div><div class="ee-stat">{{ stats.organizers }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Total events</div><div class="ee-stat">{{ event_count }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Pending approvals</div><div class="ee-stat">{{ pending_event_count|add:pending_count }}</div><div class="small text-secondary">{{ pending_event_count }} event{{ pending_event_count|pluralize }}, {{ pending_count }} organizer{{ pending_count|pluralize }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Registrations</div><div class="ee-stat">{{ bookings.registrations }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Tickets</div><div class="ee-stat">{{ ticket_count }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Revenue (unpaid)</div><div class="ee-stat ee-stat-sm text-break">{% if bookings.reserved_value %}{{ bookings.reserved_value|price }}{% else %}0{% endif %}</div><div class="small text-secondary">Reserved. No money received.</div></div></div>
+</div>
+
+{% if pending_events %}
+<section class="ee-card mb-4" aria-labelledby="pending-events-title">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-4 pb-2">
+    <h2 class="h5 mb-0" id="pending-events-title">Events awaiting review</h2>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'administration:events' %}?review=pending">All {{ pending_event_count }}</a>
+  </div>
+  <ul class="list-unstyled mb-0 px-4 pb-3">
+    {% for event in pending_events %}
+    <li class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+      <div class="text-break"><div class="fw-semibold">{{ event.title }}</div>
+        <div class="small text-secondary">{{ event.organizer.organization_name }}, starts {{ event.start_date|date:"j M Y" }}</div></div>
+      <a class="btn btn-outline-primary" href="{% url 'administration:event_detail' event.pk %}">Review<span class="visually-hidden"> {{ event.title }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if pending_organizers %}
+<section class="ee-card mb-4" aria-labelledby="pending-title">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-4 pb-2">
+    <h2 class="h5 mb-0" id="pending-title">Organizers awaiting approval</h2>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'administration:organizers' %}?status=pending">All {{ pending_count }}</a>
+  </div>
+  <ul class="list-unstyled mb-0 px-4 pb-3">
+    {% for organizer in pending_organizers %}
+    <li class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+      <div class="text-break"><div class="fw-semibold">{{ organizer.organization_name }}</div>
+        <div class="small text-secondary">{{ organizer.contact_email }}, since {{ organizer.created_at|date:"j M Y" }}</div></div>
+      <a class="btn btn-outline-primary" href="{% url 'administration:organizer_detail' organizer.pk %}">Review<span class="visually-hidden"> {{ organizer.organization_name }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not pending_events and not pending_organizers %}
+<div class="mb-4">{% include "includes/empty_state.html" with icon="bi-check2-circle" title="Nothing to review" text="No events or organizers are waiting for approval." %}</div>
+{% endif %}
+
+{% include "includes/charts.html" %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+{% block dashboard %}
+{% with event=registration.event visitor=registration.visitor state=ticket.state %}
+<a class="btn btn-outline-primary mb-3 ee-no-print" href="{% url 'registrations:detail' registration.registration_number %}">
+  <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Booking {{ registration.registration_number }}
+</a>
+<article class="ee-card ee-ticket">
+  <div class="ee-ticket-head d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
+    <span class="fw-bold">EventEase ticket</span>
+    <span class="ee-badge ee-badge-{{ state.1 }}">{{ state.0 }}</span>
+  </div>
+  <div class="p-4">
+    <h1 class="h3 text-break">{{ event.title }}</h1>
+    {% if ticket.is_usable and ticket.is_unpaid %}
+    <div class="alert alert-warning"><strong>UNPAID.</strong> Your place is reserved, but no payment has been received.</div>
+    {% elif event.status == "cancelled" %}
+    <div class="alert alert-danger">The event was cancelled, so this ticket cannot be used.</div>
+    {% elif ticket.ticket_status == "cancelled" %}
+    <div class="alert alert-danger">This ticket was cancelled and cannot be used.</div>
+    {% elif ticket.ticket_status == "used" %}
+    <div class="alert alert-info">This ticket was used to enter on {{ ticket.checkin.checkin_time|date:"j M Y, g:i A" }}.</div>
+    {% elif not ticket.is_usable %}
+    <div class="alert alert-secondary">This event has ended.</div>
+    {% endif %}
+    <div class="row g-4">
+      {% if qr %}
+      {# First on phones, so the code is on screen at the door. #}
+      <div class="col-md-5 order-md-last text-center">
+        <img class="ee-qr" src="{{ qr }}" width="330" height="330" alt="QR code for ticket {{ ticket.ticket_number }}">
+        <div class="fw-semibold">{{ ticket.ticket_number }}</div>
+        <div class="small text-secondary">Show this code at the entrance.</div>
+      </div>
+      {% endif %}
+      <div class="{% if qr %}col-md-7{% else %}col-12{% endif %}">
+        <dl class="mb-0">
+          <dt>Starts</dt><dd>{{ event.start_date|date:"D, j M Y, g:i A" }}</dd>
+          <dt>Ends</dt><dd>{{ event.end_date|date:"D, j M Y, g:i A" }}</dd>
+          <dt>Where</dt><dd class="text-break">{% if event.event_type == "online" %}Online{% else %}{{ event.venue.name }}, {{ event.venue.address }}, {{ event.venue.city }}{% endif %}</dd>
+          <dt>Organizer</dt><dd class="text-break">{{ event.organizer.organization_name }}</dd>
+          <dt>Booked by</dt><dd class="text-break">{{ visitor.get_full_name|default:visitor.username }}<br>{{ visitor.email }}</dd>
+          <dt>Booking reference</dt><dd>{{ registration.registration_number }}</dd>
+          <dt>Ticket number</dt><dd class="mb-0">{{ ticket.ticket_number }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</article>
+{% if ticket.is_usable %}
+<div class="d-flex flex-wrap gap-2 mt-3 ee-no-print">
+  <a class="btn btn-primary" href="{% url 'tickets:pdf' ticket.ticket_number %}"><i class="bi bi-download" aria-hidden="true"></i> Download PDF</a>
+  <button class="btn btn-outline-primary" type="button" data-print><i class="bi bi-printer" aria-hidden="true"></i> Print</button>
+</div>
+{% endif %}
+{% endwith %}
+{% endblock %}

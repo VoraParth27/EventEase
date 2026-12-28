@@ -1,0 +1,14 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}{{ heading }}{% endblock %}
+{% block dashboard %}
+<div class="ee-card p-4">
+  <h1 class="h4">{{ heading }}</h1>
+  <p class="fw-semibold text-break mb-1">{{ subject }}</p>
+  <p class="text-secondary">{{ warning }}</p>
+  <form method="post" class="d-flex flex-wrap gap-2" data-loading>
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">{{ button }}</button>
+    <a class="btn btn-outline-primary" href="{{ back }}">Go back</a>
+  </form>
+</div>
+{% endblock %}

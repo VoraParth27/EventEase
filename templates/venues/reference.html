@@ -1,0 +1,7 @@
+{% extends "dashboard_base.html" %}
+{% block heading_title %}Venues{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-1">Venues</h1>
+<p class="text-secondary">Venues are managed by administrators.</p>
+{% include "venues/_grid.html" %}
+{% endblock %}

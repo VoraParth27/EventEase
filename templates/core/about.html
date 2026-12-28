@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}About us | EventEase{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <h1 class="mb-3">About EventEase</h1>
+      <p class="lead">EventEase is an event platform that connects people looking for something to attend with the organizers putting it on.</p>
+      <div class="row g-3 my-2">
+        <div class="col-md-4"><section class="ee-card h-100 p-4">
+          <span class="ee-icon mb-3"><i class="bi bi-compass" aria-hidden="true"></i></span>
+          <h2 class="h5">Discover</h2>
+          <p class="text-secondary mb-0">Search by title and filter by category, city, type and date.</p>
+        </section></div>
+        <div class="col-md-4"><section class="ee-card h-100 p-4">
+          <span class="ee-icon mb-3"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+          <h2 class="h5">Organize</h2>
+          <p class="text-secondary mb-0">Organizers create events and manage them from their own dashboard.</p>
+        </section></div>
+        <div class="col-md-4"><section class="ee-card h-100 p-4">
+          <span class="ee-icon mb-3"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+          <h2 class="h5">Reviewed</h2>
+          <p class="text-secondary mb-0">Administrators approve organizers and events before they are public.</p>
+        </section></div>
+      </div>
+      <div class="d-grid d-sm-flex gap-2 mt-4">
+        <a class="btn btn-primary" href="{% url 'events:explore' %}">Explore events</a>
+        <a class="btn btn-outline-primary" href="{% url 'core:contact' %}">Contact us</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

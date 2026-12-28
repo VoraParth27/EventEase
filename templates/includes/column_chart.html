@@ -1,0 +1,36 @@
+<figure class="ee-card p-3 p-sm-4 h-100 mb-0 ee-chart" aria-labelledby="chart-{{ chart.id }}">
+  <h2 class="h6 mb-1" id="chart-{{ chart.id }}">{{ chart.title }}</h2>
+  <p class="small text-secondary mb-2">{{ chart.note }}</p>
+  {% if chart.has_data %}
+  <div class="ee-plot">
+    <div class="ee-yaxis" aria-hidden="true">
+      {% for tick in chart.ticks %}<span>{{ tick }}</span>{% endfor %}
+    </div>
+    <ol class="ee-cols">
+      {% for column in chart.columns %}
+      <li class="ee-col" tabindex="0" aria-label="{{ column.full }}: {{ column.text }}">
+        <span class="ee-bar-area" aria-hidden="true">
+          <span class="ee-bar{% if column.height != "0.00" %} ee-bar-some{% endif %}" style="height: {{ column.height }}%">
+            {% if column.label %}<span class="ee-bar-label">{{ column.label }}</span>{% endif %}
+          </span>
+        </span>
+        <span class="ee-month" aria-hidden="true">{{ column.short }}</span>
+        <span class="ee-tip" aria-hidden="true">{{ column.full }}<strong>{{ column.text }}</strong></span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  <details class="mt-2">
+    <summary class="small">Show as table</summary>
+    <table class="table table-sm mt-2 mb-0">
+      <thead><tr><th scope="col">Month</th><th scope="col" class="text-end">{{ chart.title }}</th></tr></thead>
+      <tbody>
+        {% for column in chart.columns %}<tr><td>{{ column.full }}</td><td class="text-end">{{ column.text }}</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Total</th><td class="text-end fw-semibold">{{ chart.total }}</td></tr></tfoot>
+    </table>
+  </details>
+  {% else %}
+  <p class="text-secondary mb-0">No bookings in the last 12 months.</p>
+  {% endif %}
+</figure>

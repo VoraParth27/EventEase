@@ -1,0 +1,13 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Analytics{% endblock %}
+{% block dashboard %}
+<h1 class="h3 mb-3">Analytics</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Registrations</div><div class="ee-stat">{{ bookings.registrations }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Tickets booked</div><div class="ee-stat">{{ bookings.tickets }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">People checked in</div><div class="ee-stat">{{ checked_in }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="ee-card p-3 h-100"><div class="text-secondary small">Revenue (unpaid)</div><div class="ee-stat ee-stat-sm text-break">{% if bookings.reserved_value %}{{ bookings.reserved_value|price }}{% else %}0{% endif %}</div><div class="small text-secondary">Reserved. No money received.</div></div></div>
+</div>
+{% include "includes/charts.html" %}
+{% endblock %}

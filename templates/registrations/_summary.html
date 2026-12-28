@@ -1,0 +1,6 @@
+{% load event_extras %}
+<dl class="row mb-0">
+  <dt class="col-sm-4">Event</dt><dd class="col-sm-8 text-break">{{ event.title }}</dd>
+  <dt class="col-sm-4">Starts</dt><dd class="col-sm-8">{{ event.start_date|date:"D, j M Y, g:i A" }}</dd>
+  <dt class="col-sm-4">Where</dt><dd class="col-sm-8 text-break">{% if event.event_type == "online" %}Online{% else %}{{ event.venue.name }}, {{ event.venue.city }}{% endif %}</dd>
+</dl>

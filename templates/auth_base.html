@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{% block heading_title %}{% endblock %} | EventEase{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="row justify-content-center">
+    <div class="{% block column %}col-sm-10 col-md-8 col-lg-5{% endblock %}">
+      <div class="ee-card p-4 p-md-5">
+        {% block card %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% load event_extras %}
+{% block heading_title %}Confirm booking{% endblock %}
+{% block column %}col-md-9 col-lg-7 col-xl-6{% endblock %}
+{% block card %}
+<h1 class="h3 mb-3">Confirm your booking</h1>
+{% include "registrations/_summary.html" %}
+<dl class="row border-top pt-3 mt-3">
+  <dt class="col-sm-4">Tickets</dt><dd class="col-sm-8">{{ quantity }} &times; {{ event.ticket_price|price }}</dd>
+  <dt class="col-sm-4">Total</dt><dd class="col-sm-8 ee-stat">{{ total|price }}</dd>
+</dl>
+{% if total %}
+<div class="alert alert-warning">No payment is taken online. Your places are <strong>reserved and unpaid</strong>.
+  Contact the organizer about payment: {{ event.organizer.contact_email }}</div>
+{% endif %}
+<form method="post" data-loading>
+  {% csrf_token %}
+  <input type="hidden" name="quantity" value="{{ quantity }}">
+  <input type="hidden" name="expected_total" value="{{ total|stringformat:'s' }}">
+  <div class="d-grid gap-2">
+    <button class="btn btn-primary" type="submit">Confirm booking</button>
+    <a class="btn btn-outline-primary" href="{% url 'registrations:book' event.pk %}">Change tickets</a>
+  </div>
+</form>
+{% endblock %}

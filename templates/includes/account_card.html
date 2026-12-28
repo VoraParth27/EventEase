@@ -1,0 +1,10 @@
+<section class="ee-card p-4 h-100" aria-labelledby="account-title">
+  <h2 class="h5 mb-3" id="account-title">Your account</h2>
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Username</dt><dd class="col-sm-8 text-break">{{ user.username }}</dd>
+    <dt class="col-sm-4">Email</dt><dd class="col-sm-8 text-break">{{ user.email }}</dd>
+    <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ user.phone|default:"Not added" }}</dd>
+    <dt class="col-sm-4">Joined</dt><dd class="col-sm-8">{{ user.created_at|date:"j F Y" }}</dd>
+  </dl>
+  <a class="btn btn-outline-primary" href="{% url 'accounts:profile' %}">Edit profile</a>
+</section>

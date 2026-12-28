@@ -1,0 +1,68 @@
+{% extends "dashboard_base.html" %}
+{% load event_extras %}
+{% block heading_title %}{{ event.title }}{% endblock %}
+{% block dashboard %}
+<p class="mb-2"><a class="btn btn-outline-primary" href="{% url 'events:list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> My events</a></p>
+<h1 class="h3 mb-2 text-break">{{ event.title }}</h1>
+<div class="mb-3">{% include "includes/state_badge.html" %}{% if event.is_featured %} <span class="ee-badge ee-badge-info">Featured</span>{% endif %}</div>
+
+{% if not event.organizer.is_approved %}
+<div class="alert alert-warning">Your organizer account is not approved, so this event cannot be submitted or shown to the public.</div>
+{% elif event.status == "cancelled" %}
+<div class="alert alert-danger">This event was cancelled.</div>
+{% elif event.approval_status == "rejected" %}
+<div class="alert alert-danger">An administrator rejected this event. Edit it and submit it again.</div>
+{% elif event.approval_status == "pending" %}
+<div class="alert alert-warning">Waiting for administrator review. It is not visible to the public.</div>
+{% elif event.can_publish %}
+<div class="alert alert-info">Approved. Publish it when you want the public to see it.</div>
+{% elif event.can_submit %}
+<div class="alert alert-info">This is a draft. Submit it for review when it is ready.</div>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% if event.can_submit and event.organizer.is_approved %}
+  <form method="post" action="{% url 'events:submit' event.pk %}" data-loading>{% csrf_token %}
+    <button class="btn btn-primary" type="submit">Submit for review</button></form>
+  {% endif %}
+  {% if event.can_publish and event.organizer.is_approved %}
+  <form method="post" action="{% url 'events:publish' event.pk %}" data-loading>{% csrf_token %}
+    <button class="btn btn-primary" type="submit">Publish</button></form>
+  {% endif %}
+  {% if is_public %}<a class="btn btn-outline-primary" href="{% url 'events:detail' event.slug %}">View public page</a>{% endif %}
+  {% if event.is_editable %}<a class="btn btn-outline-primary" href="{% url 'events:edit' event.pk %}">Edit</a>{% endif %}
+  {% if event.can_cancel %}<a class="btn btn-outline-danger" href="{% url 'events:cancel' event.pk %}">Cancel event</a>{% endif %}
+  {% if event.can_delete %}<a class="btn btn-outline-danger" href="{% url 'events:delete' event.pk %}">Delete</a>{% endif %}
+</div>
+
+<div class="ee-card overflow-hidden">
+  {% with banner=event.banner|image_url %}
+  {% if banner %}
+  <img class="ee-banner ee-banner-wide" src="{{ banner }}" alt="Banner of {{ event.title }}">
+  {% else %}
+  <div class="ee-banner ee-banner-wide ee-banner-empty" aria-hidden="true"><i class="bi bi-calendar-event"></i></div>
+  {% endif %}
+  {% endwith %}
+  <div class="p-4">
+    <div class="mb-3">
+      <span class="ee-badge ee-badge-info">{{ event.category.name }}</span>
+      <span class="ee-badge ee-badge-neutral">{{ event.get_event_type_display }}</span>
+    </div>
+    <dl class="row mb-3">
+      <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ event.category.name }}</dd>
+      <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ event.get_event_type_display }}</dd>
+      <dt class="col-sm-4">Venue</dt><dd class="col-sm-8">{{ event.venue|default:"Online" }}</dd>
+      <dt class="col-sm-4">Starts</dt><dd class="col-sm-8">{{ event.start_date|date:"D, j M Y, g:i A" }}</dd>
+      <dt class="col-sm-4">Ends</dt><dd class="col-sm-8">{{ event.end_date|date:"D, j M Y, g:i A" }}</dd>
+      <dt class="col-sm-4">Registration opens</dt><dd class="col-sm-8">{{ event.registration_start|date:"j M Y, g:i A" }}</dd>
+      <dt class="col-sm-4">Registration closes</dt><dd class="col-sm-8">{{ event.registration_end|date:"j M Y, g:i A" }}</dd>
+      <dt class="col-sm-4">Capacity</dt><dd class="col-sm-8">{{ event.capacity }}</dd>
+      <dt class="col-sm-4">Places booked</dt><dd class="col-sm-8">{{ booked }}
+        {% if event.has_bookings %}&middot; <a class="btn btn-outline-primary btn-sm" href="{% url 'registrations:organizer_list' %}?event={{ event.pk }}">View registrations</a>{% endif %}</dd>
+      <dt class="col-sm-4">Ticket price</dt><dd class="col-sm-8">{{ event.ticket_price|price }}</dd>
+    </dl>
+    <h2 class="h5">Description</h2>
+    <div class="text-break">{{ event.description|linebreaks }}</div>
+  </div>
+</div>
+{% endblock %}

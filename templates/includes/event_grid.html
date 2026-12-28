@@ -1,0 +1,8 @@
+{% if page.object_list %}
+<div class="row g-4">
+  {% for event in page %}<div class="col-md-6 col-lg-4">{% include "includes/event_card.html" %}</div>{% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+{% include "includes/empty_state.html" with icon="bi-calendar-event" title="No upcoming events" %}
+{% endif %}
